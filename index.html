@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Oche Maths</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0e1621">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Oche Maths">
+<meta name="claude:search" content="A mobile-friendly darts mental maths trainer. You race the clock on dart segment values, three-dart totals, score subtraction and checkout routes, with streaks, best scores and a review of mistakes. Dark theme with big tap targets. Similar to a darts checkout trainer or flashcard game.">
+<style>
+:root{color-scheme:dark;--bg:#0e1621;--card:#172334;--line:#26374d;--tx:#eef3f8;--mut:#93a4b8;--g:#22b573;--r:#e5484d;--gold:#f5b83d;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+.wrap{max-width:480px;margin:0 auto;padding:16px;min-height:100dvh;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="home">
+<style>
+h1{margin:8px 0 0;font-size:30px;letter-spacing:-.5px}
+h1 span{color:var(--g)}
+.sub{color:var(--mut);margin:2px 0 18px}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:16px 0 6px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{background:none;padding:10px 4px;border-radius:9px;color:var(--mut);font-weight:600}
+.seg button.on{background:var(--g);color:#04170e}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;min-height:112px;display:flex;flex-direction:column;gap:4px}
+.mode:active{transform:scale(.98)}
+.mode b{font-size:17px}
+.mode small{color:var(--mut);line-height:1.3}
+.mode .best{margin-top:auto;font-size:13px;color:var(--gold)}
+.mode.wide{grid-column:1/3;min-height:0;border-color:var(--g)}
+.foot{margin-top:18px;color:var(--mut);font-size:13px}
+</style>
+<h1>Oche <span>Maths</span></h1>
+<p class="sub">Get faster at the sums darts throws at you.</p>
+<style>
+.sk{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;flex-wrap:wrap}
+.skn{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.sk b{display:block}.sk small{color:var(--mut)}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mut)}
+.dots i{width:18px;height:18px;border-radius:50%;background:#22344b;display:block}
+.dots i.on{background:var(--g)}.dots span.td i{outline:2px solid var(--gold);outline-offset:1px}
+</style>
+<div class="sk" id="streak"></div>
+<div class="lbl">Difficulty</div>
+<div class="seg" id="segDiff"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button></div>
+<div class="lbl">Format</div>
+<div class="seg" id="segFmt"><button data-v="sprint">Sprint 60s</button><button data-v="practice">Practice 20 Qs</button></div>
+<div class="lbl">Pick a drill</div>
+<div class="modes" id="modes"></div>
+<p class="foot">Sprint scores points for speed and streaks. Practice has no clock, so it is best while you are learning a new trick.</p>
+</section>
+
+<section id="game" hidden>
+<style>
+#game{flex:1;display:flex;flex-direction:column}
+.hud{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-variant-numeric:tabular-nums}
+.hud .x{background:none;color:var(--mut);padding:6px 4px;font-size:14px}
+.bar{height:8px;background:var(--card);border-radius:8px;overflow:hidden;margin:8px 0 14px}
+.bar i{display:block;height:100%;width:100%;background:var(--g);transition:width .1s linear}
+.qcard{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px 12px;text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.qcard.ok{border-color:var(--g)}.qcard.bad{border-color:var(--r)}
+.qhint{color:var(--mut);font-size:13px}
+.qbig{font-size:44px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.qrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;font-size:22px}
+.eq{color:var(--mut);font-weight:700}
+.p{display:inline-block;min-width:52px;padding:8px 12px;border-radius:999px;font-weight:800;font-size:20px;border:2px solid transparent}
+.p.t{background:#3b1d24;color:#ff8a8f;border-color:#6a2a33}
+.p.d{background:#133324;color:#6ee0a6;border-color:#1f6a46}
+.p.s{background:#202c3d;color:#dbe6f3;border-color:#33465f}
+.p.b{background:#3a2f12;color:var(--gold);border-color:#6b5517}
+.ans{height:56px;margin:14px 0 8px;font-size:40px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:2px}
+.ans.ph{color:#3a4c63}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto}
+.pad button{background:var(--card);border:1px solid var(--line);border-radius:14px;height:60px;font-size:26px;font-weight:700}
+.pad button:active{background:#22344b}
+.pad .go{background:var(--g);color:#04170e;border-color:var(--g)}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 10px;min-height:68px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.opt:active{background:#22344b}
+.opt.right{border-color:var(--g);background:#11291f}
+.opt.wrong{border-color:var(--r);background:#2c161a}
+.opt .nf{font-weight:800;font-size:18px}
+.opt .nt{flex-basis:100%;text-align:center;font-size:13px;color:var(--mut)}
+</style>
+<div class="hud"><button class="x" id="quit">✕ Quit</button><span id="hScore">0</span><span id="hStreak"></span></div>
+<div class="bar"><i id="barI"></i></div>
+<div class="qcard" id="qcard"><div class="qhint" id="qhint"></div><div id="qbody"></div></div>
+<div id="numUI">
+  <div class="ans ph" id="ans">?</div>
+  <div class="pad" id="pad"></div>
+</div>
+<div class="opts" id="opts" hidden></div>
+</section>
+
+<section id="end" hidden>
+<style>
+.big{font-size:64px;font-weight:800;text-align:center;margin:14px 0 0;letter-spacing:-2px}
+.nb{text-align:center;color:var(--gold);font-weight:700;min-height:22px}
+table.st{width:100%;border-collapse:collapse;margin:14px 0;background:var(--card);border-radius:14px;overflow:hidden}
+table.st td{padding:10px 14px;border-bottom:1px solid var(--line)}
+table.st td:last-child{text-align:right;font-weight:700}
+table.st tr:last-child td{border:0}
+.miss{background:var(--card);border-radius:14px;padding:6px 14px;margin-bottom:12px}
+.miss div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);gap:10px}
+.miss div:last-child{border:0}
+.miss span:last-child{color:var(--g);font-weight:700;white-space:nowrap}
+.tip{background:#13261f;border:1px solid #1f6a46;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.btn{width:100%;padding:16px;border-radius:14px;font-weight:700;font-size:17px;margin-top:8px}
+.btn.pri{background:var(--g);color:#04170e}.btn.sec{background:var(--card);border:1px solid var(--line)}
+</style>
+<div class="lbl" id="eTitle" style="text-align:center"></div>
+<div class="big" id="eScore"></div>
+<div class="nb" id="eNew"></div>
+<table class="st" id="eStats"></table>
+<div id="eMiss"></div>
+<div class="tip" id="eTip"></div>
+<button class="btn pri" id="again">Play again</button>
+<button class="btn sec" id="home2">Back to drills</button>
+</section>
+
+</div>
+
+<script>
+const $=s=>document.querySelector(s),rand=n=>Math.floor(Math.random()*n),pick=a=>a[rand(a.length)],R=(a,b)=>a+rand(b-a+1);
+
+/* ---------- board data ---------- */
+const SING=[],DBL=[],TRB=[];
+for(let i=1;i<=20;i++){SING[i]={n:''+i,v:i,d:0,k:'s'};DBL[i]={n:'D'+i,v:2*i,d:1,k:'d'};TRB[i]={n:'T'+i,v:3*i,d:0,k:'t'}}
+const OB={n:'25',v:25,d:0,k:'s'},BULL={n:'Bull',v:50,d:1,k:'b'};
+const DARTS=[...SING.slice(1),...DBL.slice(1),...TRB.slice(1),OB,BULL];
+const DOUBLES=DARTS.filter(x=>x.d);
+const pill=d=>`<span class="p ${d.k}">${d.n}</span>`;
+const BOGEYS=[159,162,163,165,166,168,169];
+const IMPOSSIBLE=new Set([163,166,169,172,173,175,176,178,179]);
+
+/* ---------- question makers ---------- */
+function mkBoard(df){
+  const ds=[];
+  for(let i=1;i<=20;i++){ds.push(DBL[i]);if(df>0||i<=10)ds.push(TRB[i])}
+  if(df===2)ds.push(OB,BULL);
+  const d=pick(ds);
+  return {kind:'num',hint:'What is this dart worth?',html:`<div class="qrow">${pill(d)}</div>`,label:d.n,ans:d.v};
+}
+function rdart(df){
+  const r=Math.random();
+  if(r<.5)return TRB[df===0?R(10,20):R(1,20)];
+  if(r<.75)return DBL[R(df===0?5:1,20)];
+  if(df===2&&r<.9)return pick([OB,BULL]);
+  return SING[R(1,20)];
+}
+function mkAdd(df){
+  const ds=Array.from({length:df===0?2:3},()=>rdart(df));
+  return {kind:'num',hint:'Total for the visit',html:`<div class="qrow">${ds.map(pill).join('')}</div>`,label:ds.map(d=>d.n).join(' '),ans:ds.reduce((a,d)=>a+d.v,0)};
+}
+const COMMON=[26,28,29,30,41,43,45,55,57,60,66,80,81,83,85,95,97,100,121,125,134,140,180];
+function mkSub(df){
+  let sub,start;
+  if(df===0){sub=R(5,60);start=R(Math.max(61,sub+2),170)}
+  else if(df===1){sub=pick(COMMON);start=R(Math.max(100,sub+2),501)}
+  else{do{sub=R(1,180)}while(IMPOSSIBLE.has(sub));start=R(Math.max(120,sub+2),501)}
+  return {kind:'num',hint:'What is left?',html:`<div class="qbig">${start} − ${sub}</div>`,label:`${start} − ${sub}`,ans:start-sub};
+}
+function routesMin(N){
+  const s=[[],[],[]];
+  for(const l of DOUBLES)if(l.v===N)s[0].push([l]);
+  for(const a of DARTS)for(const l of DOUBLES)if(a.v+l.v===N)s[1].push([a,l]);
+  for(const a of DARTS)for(const b of DARTS){
+    if(a.v<b.v)continue;const r=N-a.v-b.v;if(r<2||r>50)continue;
+    for(const l of DOUBLES)if(l.v===r)s[2].push([a,b,l]);
+  }
+  for(const x of s)if(x.length)return x;
+  return [];
+}
+function bestRoute(N){
+  const s=routesMin(N),sc=r=>r.slice(0,-1).filter(x=>x.k==='t'||x.k==='b').length;
+  const m=Math.max(...s.map(sc));return pick(s.filter(r=>sc(r)===m));
+}
+const sum=r=>r.reduce((a,d)=>a+d.v,0),rstr=r=>r.map(d=>d.n).join(' · ');
+const rhtml=r=>r.map(pill).join('');
+function distractor(N,k){
+  for(let t=0;t<30000;t++){
+    const len=N>60?R(2,3):R(1,3);
+    const ds=Array.from({length:len},()=>pick(DARTS));
+    const s=sum(ds),endsD=ds[len-1].d;
+    if(s===N&&endsD)continue;
+    if(Math.abs(s-N)>8)continue;
+    if(s!==N&&!endsD&&Math.random()<.7)continue;
+    return ds;
+  }
+  return [SING[1]];
+}
+function mkOut(df){
+  const hardNo=df===2&&Math.random()<.14;
+  let N;
+  if(hardNo)N=pick(BOGEYS);
+  else{
+    const max=[80,130,170][df];
+    do{N=R(2,max)}while(BOGEYS.includes(N));
+  }
+  const used=new Set(),opts=[];
+  let correct;
+  if(!hardNo){
+    correct=bestRoute(N);used.add(rstr(correct));
+    opts.push({html:rhtml(correct),ok:true,label:rstr(correct)});
+  }
+  while(opts.length<4-(hardNo?1:0)){
+    const d=distractor(N);const k=rstr(d);
+    if(used.has(k))continue;used.add(k);
+    opts.push({html:rhtml(d),ok:false,label:k});
+  }
+  if(hardNo)opts.push({html:'<span class="nf">No 3-dart finish</span>',ok:true,label:'No finish'});
+  opts.sort(()=>Math.random()-.5);
+  return {kind:'mc',hint:'Which route checks this out?',html:`<div class="qbig">${N}</div>`,label:'Checkout '+N,opts,
+    ansLabel:hardNo?'No 3-dart finish':rstr(correct)};
+}
+const LRANK=[32,40,16,24,8,36,20,12,28,4,18,10,6,2,14,22,26,30,34,38,50];
+const leaveScore=l=>l<0||l===1?100:(i=>i<0?99:i)(LRANK.indexOf(l));
+const leaveNote=l=>l<0?'bust':l===1?'bust (1 left)':l===50?'leaves 50 (Bull)':l%2===0&&l<=40?`leaves ${l} (D${l/2})`:`leaves ${l}, no double`;
+function mkLeave(df){
+  const N=R(41,[70,99,110][df]);
+  const pool=DARTS.filter(d=>d.v>=5&&d.v<N);
+  for(let t=0;t<8000;t++){
+    const ds=[];while(ds.length<4){const d=pick(pool);if(!ds.some(x=>x.v===d.v))ds.push(d)}
+    const sc=ds.map(d=>leaveScore(N-d.v)),m=Math.min(...sc);
+    if(m>=99||sc.filter(x=>x===m).length>1||sc.filter(x=>x<100).length<3)continue;
+    const opts=ds.map((d,i)=>({html:pill(d),ok:sc[i]===m,label:d.n,note:leaveNote(N-d.v)}));
+    const best=ds[sc.indexOf(m)];
+    return {kind:'mc',hint:'Throw one dart. Which leaves the best double?',html:`<div class="qbig">${N}</div>`,label:'Leave from '+N,opts,ansLabel:`${best.n}, ${leaveNote(N-best.v)}`};
+  }
+  return mkLeave(df);
+}
+const MAKERS={board:mkBoard,add:mkAdd,sub:mkSub,out:mkOut,leave:mkLeave};
+const MODES=[
+  {id:'board',t:'Board maths',d:'Value of one dart: T17, D13, Bull'},
+  {id:'add',t:'Three-dart total',d:'Add up the visit: T20 T19 D12'},
+  {id:'sub',t:'Score subtraction',d:'What is left: 361 − 85'},
+  {id:'out',t:'Checkouts',d:'Pick the route that finishes the score'},
+  {id:'leave',t:'Leaves',d:'No finish this visit? Pick the dart that leaves the best double.',wide:1},
+  {id:'mix',t:'Mixed bag',d:'All five, randomly. Closest to a real leg.',wide:1}
+];
+const TIPS={
+  board:'Treble n = double n + n. For T17, think 34 + 17 = 51. Learn the 20s, 19s, 18s and 17s first.',
+  add:'Add the big darts first and round to 60s: T20 + T19 = 117, then add the last dart. Keep a running total rather than waiting for the end.',
+  sub:'Split the subtraction: 361 − 85 is 361 − 100 + 15 = 276. For 41 or 45, take 40 or 50 then adjust.',
+  out:'Even scores to 40 are one double. Odd scores: throw a single to leave an even double, ideally D16, D20 or D8. 170 is the biggest finish. T20, T20, Bull.',
+  leave:'Aim to leave 32, 40, 16 or 8. Even doubles halve down when you miss: D16, D8, D4, D2, D1. Odd leaves and 1 waste a dart or bust.',
+  mix:'Hit the drill you were slowest on. Subtraction speed matters most, because you do it every single visit.'
+};
+
+/* ---------- storage ---------- */
+const mem={};
+const sget=k=>{try{return localStorage.getItem(k)}catch(e){return mem[k]}};
+const sset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){mem[k]=v}};
+const bkey=(m,d,f)=>`oche:${m}:${d}:${f}`;
+const S={diff:+(sget('oche:diff')??1),fmt:sget('oche:fmt')||'sprint'};
+
+/* ---------- home ---------- */
+const DN=['Easy','Normal','Hard'];
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function playedDays(){try{return JSON.parse(sget('oche:days')||'[]')}catch(e){return []}}
+function markToday(){const a=playedDays(),t=ymd(new Date());if(!a.includes(t)){a.push(t);sset('oche:days',JSON.stringify(a.slice(-400)))}}
+function renderStreak(){
+  const set=new Set(playedDays()),d=new Date(),today=set.has(ymd(d));
+  if(!today)d.setDate(d.getDate()-1);
+  let n=0;while(set.has(ymd(d))){n++;d.setDate(d.getDate()-1)}
+  let best=0,run=0,prev=null;
+  [...set].sort().forEach(s=>{const c=new Date(s+'T12:00:00');run=prev&&Math.round((c-prev)/864e5)===1?run+1:1;prev=c;best=Math.max(best,run)});
+  const dots=[];for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);dots.push(`<span class="${i===0?'td':''}"><i class="${set.has(ymd(x))?'on':''}"></i>${'SMTWTFS'[x.getDay()]}</span>`)}
+  $('#streak').innerHTML=`<div class="skn">🔥 ${n}</div><div><b>day streak</b><small>${today?'Done today':n?'Play a round today to keep it':'Play a round to start one'}${best>n?' · best '+best:''}</small></div><div class="dots">${dots.join('')}</div>`;
+}
+function renderHome(){
+  renderStreak();
+  document.querySelectorAll('#segDiff button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.diff));
+  document.querySelectorAll('#segFmt button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.fmt));
+  $('#modes').innerHTML=MODES.map(m=>{
+    const b=sget(bkey(m.id,S.diff,S.fmt));
+    return `<button class="mode${m.wide?' wide':''}" data-m="${m.id}"><b>${m.t}</b><small>${m.d}</small><span class="best">${b?'Best '+b:'No score yet'}</span></button>`;
+  }).join('');
+}
+$('#segDiff').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.diff=+b.dataset.v;sset('oche:diff',S.diff);renderHome()};
+$('#segFmt').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.fmt=b.dataset.v;sset('oche:fmt',S.fmt);renderHome()};
+$('#modes').onclick=e=>{const b=e.target.closest('.mode');if(b)start(b.dataset.m)};
+const show=id=>['home','game','end'].forEach(x=>$('#'+x).hidden=x!==id);
+
+/* ---------- game ---------- */
+let G=null,timer=null,nextT=null;
+const TOTAL=60000,PRACTICE_Q=20;
+function start(mode){
+  G={mode,diff:S.diff,fmt:S.fmt,score:0,streak:0,maxStreak:0,n:0,right:0,times:[],misses:[],
+     end:S.fmt==='sprint'?Date.now()+TOTAL:0,q:null,locked:false,input:''};
+  show('game');window.scrollTo(0,0);
+  $('#hScore').textContent='0';$('#hStreak').textContent='';
+  timer=setInterval(tick,100);tick();nextQ();
+}
+function tick(){
+  if(!G)return;
+  if(G.fmt==='sprint'){
+    const left=G.end-Date.now();
+    $('#barI').style.width=Math.max(0,left/TOTAL*100)+'%';
+    $('#barI').style.background=left<10000?'var(--r)':'var(--g)';
+    if(left<=0)finish();
+  }else{
+    $('#barI').style.width=(G.n/PRACTICE_Q*100)+'%';
+  }
+}
+function nextQ(){
+  if(!G)return;
+  if(G.fmt==='practice'&&G.n>=PRACTICE_Q){finish();return}
+  const m=G.mode==='mix'?pick(['board','add','sub','out','leave']):G.mode;
+  G.q=MAKERS[m](G.diff);G.q.m=m;G.t0=performance.now();G.locked=false;G.input='';
+  $('#qcard').className='qcard';
+  $('#qhint').textContent=G.q.hint+(G.fmt==='practice'?`  ·  ${G.n+1}/${PRACTICE_Q}`:'');
+  $('#qbody').innerHTML=G.q.html;
+  const num=G.q.kind==='num';
+  $('#numUI').hidden=!num;$('#opts').hidden=num;
+  if(num)showAns();
+  else $('#opts').innerHTML=G.q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.html}</button>`).join('');
+}
+function showAns(){const a=$('#ans');a.textContent=G.input||'?';a.classList.toggle('ph',!G.input)}
+function press(k){
+  if(!G||G.locked||G.q.kind!=='num')return;
+  if(k==='b')G.input=G.input.slice(0,-1);
+  else if(k==='g'){if(G.input)submitNum();return}
+  else if(G.input.length<4)G.input+=k;
+  showAns();
+  if(k!=='b'&&G.input.length===String(G.q.ans).length)submitNum();
+}
+function submitNum(){
+  const ok=+G.input===G.q.ans;
+  resolve(ok,G.q.label+' = '+G.q.ans);
+}
+function resolve(ok,missText){
+  if(G.locked)return;G.locked=true;
+  const dt=(performance.now()-G.t0)/1000;
+  G.n++;
+  if(ok){
+    G.right++;G.streak++;G.maxStreak=Math.max(G.maxStreak,G.streak);G.times.push(dt);
+    G.score+=10+Math.max(0,10-Math.floor(dt))+Math.min(G.streak,10);
+    try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+  }else{
+    G.streak=0;G.misses.push({q:G.q.label,a:missText});
+    try{navigator.vibrate&&navigator.vibrate([40,40,40])}catch(e){}
+  }
+  $('#hScore').textContent=G.score;
+  $('#hStreak').textContent=G.streak>1?'🔥 '+G.streak:'';
+  $('#qcard').className='qcard '+(ok?'ok':'bad');
+  if(!ok&&G.q.kind==='num'){$('#ans').textContent=G.q.ans}
+  nextT=setTimeout(nextQ,ok?250:1400);
+  tick();
+}
+$('#pad').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0','↵'].map(k=>`<button data-k="${k==='⌫'?'b':k==='↵'?'g':k}"${k==='↵'?' class="go"':''}>${k}</button>`).join('');
+$('#pad').onclick=e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)};
+$('#opts').onclick=e=>{
+  const b=e.target.closest('.opt');if(!b||G.locked)return;
+  const o=G.q.opts[+b.dataset.i];
+  b.classList.add(o.ok?'right':'wrong');
+  if(!o.ok)document.querySelectorAll('.opt').forEach((el,i)=>{if(G.q.opts[i].ok)el.classList.add('right')});
+  if(G.q.opts[0].note)document.querySelectorAll('.opt').forEach((el,i)=>el.insertAdjacentHTML('beforeend',`<span class="nt">${G.q.opts[i].note}</span>`));
+  resolve(o.ok,G.q.label+': '+G.q.ansLabel);
+};
+addEventListener('keydown',e=>{
+  if($('#game').hidden)return;
+  if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('b');else if(e.key==='Enter')press('g');
+});
+$('#quit').onclick=()=>{clearInterval(timer);clearTimeout(nextT);G=null;renderHome();show('home')};
+
+/* ---------- end ---------- */
+function finish(){
+  if(!G)return;
+  clearInterval(timer);clearTimeout(nextT);
+  const g=G;G=null;
+  const mode=MODES.find(m=>m.id===g.mode);
+  const key=bkey(g.mode,g.diff,g.fmt),prev=+(sget(key)||0),isBest=g.score>prev&&g.score>0;
+  if(isBest)sset(key,g.score);
+  if(g.n>=5)markToday();
+  const acc=g.n?Math.round(g.right/g.n*100):0;
+  const avg=g.times.length?(g.times.reduce((a,b)=>a+b,0)/g.times.length).toFixed(1)+'s':'–';
+  $('#eTitle').textContent=`${mode.t} · ${DN[g.diff]} · ${g.fmt==='sprint'?'Sprint':'Practice'}`;
+  $('#eScore').textContent=g.score;
+  $('#eNew').textContent=isBest?(prev?'New best! (was '+prev+')':'First score on the board'):(prev?'Best: '+prev:'');
+  $('#eStats').innerHTML=[['Answered',g.n],['Correct',`${g.right} (${acc}%)`],['Avg time per correct',avg],['Best streak',g.maxStreak]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  $('#eMiss').innerHTML=g.misses.length?`<div class="lbl">Missed</div><div class="miss">${g.misses.slice(0,12).map(m=>`<div><span>${m.q}</span><span>${m.a.replace(m.q+' = ','').replace(m.q+': ','')}</span></div>`).join('')}</div>`:'';
+  $('#eTip').innerHTML='<b>Trick:</b> '+TIPS[g.mode];
+  $('#again').onclick=()=>start(g.mode);
+  show('end');window.scrollTo(0,0);
+}
+$('#home2').onclick=()=>{renderHome();show('home')};
+
+renderHome();
+try{if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+</script>
+</body>
+</html>
